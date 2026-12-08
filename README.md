@@ -31,11 +31,11 @@ Todos los endpoints (excepto `/swagger` y `/health`) piden un token configurado 
 ## Endpoints disponibles
 
 
-clientes: Registra un cliente (valida que el DPI no exista).
-cobros: Crea un cobro con `monto > 0` en estado `PENDIENTE`.
-procesar: Procesa el cobro (`<= 1000` -> `PROCESADO`, `> 1000` -> `FALLIDO`).
-procesar por lote: Procesa varios cobros a la vez de forma idempotente.
-Consulta clientes: Consulta los cobros de un cliente (`?estado=&desde=&hasta=`).
+- Clientes: Registra un cliente (valida que el DPI no exista).
+- Cobros: Crea un cobro con `monto > 0` en estado `PENDIENTE`.
+- Procesar: Procesa el cobro (`<= 1000` -> `PROCESADO`, `> 1000` -> `FALLIDO`).
+- Procesar por lote: Procesa varios cobros a la vez de forma idempotente.
+- Consulta clientes: Consulta los cobros de un cliente (`?estado=&desde=&hasta=`).
 
 ### Ejemplos rápidos de uso
 
