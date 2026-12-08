@@ -1,0 +1,6 @@
+@CobrosApi_HostAddress = http://localhost:5176
+
+GET {{CobrosApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
