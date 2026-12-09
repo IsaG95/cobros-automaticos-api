@@ -1,4 +1,4 @@
-# Decisiones Técnicas y Trade-offs
+# Decisiones Técnicas
 
 Este documento resume las decisiones de diseño, arquitectura y compromisos técnicos tomados para construir la API de cobros automáticos en **.NET 8**.
 
