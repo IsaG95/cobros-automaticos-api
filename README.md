@@ -1,6 +1,6 @@
 # API de Cobros Automáticos
 
-API REST desarrollada en .NET 8 para gestionar clientes, registrar cobros y procesarlos de forma individual o por lotes, guardando trazabilidad en una tabla de auditoría.
+API REST desarrollada en **.NET 8** para gestionar clientes, registrar cobros y procesarlos de forma individual o por lotes, guardando trazabilidad en una tabla de auditoría.
 
 ## Requisitos
 
@@ -28,14 +28,18 @@ Todos los endpoints (excepto `/swagger` y `/health`) piden un token configurado 
 
 - **Token:** `token-prueba-tecnica-2026`
 
+**Para probar desde Swagger:** haz clic en el botón **Authorize**, pega `token-prueba-tecnica-2026` y dale a *Authorize*.  
+**Para probar desde Postman / cURL:** envía el header `Authorization: Bearer token-prueba-tecnica-2026` (también acepta `X-Api-Key`). Opcionalmente puedes mandar `X-User: tu-nombre` para que quede registrado en la auditoría.
+
 ## Endpoints disponibles
 
-
-- Clientes: Registra un cliente (valida que el DPI no exista).
-- Cobros: Crea un cobro con `monto > 0` en estado `PENDIENTE`.
-- Procesar: Procesa el cobro (`<= 1000` -> `PROCESADO`, `> 1000` -> `FALLIDO`).
-- Procesar por lote: Procesa varios cobros a la vez de forma idempotente.
-- Consulta clientes: Consulta los cobros de un cliente (`?estado=&desde=&hasta=`).
+| Método | Ruta | Qué hace |
+| :--- | :--- | :--- |
+| `POST` | `/clientes` | Registra un cliente (valida que el DPI no exista). |
+| `POST` | `/cobros` | Crea un cobro con `monto > 0` en estado `PENDIENTE`. |
+| `POST` | `/cobros/{id}/procesar` | Procesa el cobro (`<= 1000` -> `PROCESADO`, `> 1000` -> `FALLIDO`). |
+| `POST` | `/cobros/lotes/procesar` | Procesa varios cobros a la vez de forma idempotente. |
+| `GET` | `/clientes/{id}/cobros` | Consulta los cobros de un cliente (`?estado=&desde=&hasta=`). |
 
 ### Ejemplos rápidos de uso
 
@@ -92,4 +96,10 @@ dotnet test
 
 Se cubren los escenarios principales: DPI duplicado, montos inválidos, cliente inexistente, reglas de aprobación/rechazo (`<= 1000` vs `> 1000`), idempotencia en lotes y filtros de consulta.
 
+## Decisiones técnicas y trade-offs
 
+- **SQLite con EF Core:** Elegí SQLite para que cualquiera pueda clonar y correr la solución sin tener que instalar SQL Server o levantar Docker, manteniendo integridad referencial e índices únicos reales. Para pasar a SQL Server o PostgreSQL en producción solo habría que cambiar el proveedor en `Program.cs`.
+- **Idempotencia por estado:** Todo cobro en estado `PROCESADO` o `FALLIDO` se toma como cerrado. En el procesamiento por lotes primero se filtran IDs repetidos del request (`.Distinct()`) y luego se ignoran los que ya no estén en `PENDIENTE`, reportándolos en `omitidosPorIdempotencia`.
+- **Manejo global de errores:** Centralicé las excepciones de negocio en un middleware (`GlobalExceptionMiddleware`) que devuelve códigos HTTP claros (`400`, `404`, `409`, `500`) bajo el estándar `ProblemDetails` en lugar de llenar los controladores de bloques `try/catch`.
+- **Token estático por configuración:** Para no complicar la prueba con un servidor OAuth/JWT externo, implementé un middleware sencillo que valida el token desde `appsettings.json`. En un entorno real esto se cambiaría por JWT con expiración o OAuth2.
+- **Filtro de fecha `hasta`:** Si se pasa solo la fecha sin hora (`YYYY-MM-DD`), el servicio la ajusta automáticamente al final del día (`23:59:59`) para no dejar fuera cobros registrados ese mismo día.
