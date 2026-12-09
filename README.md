@@ -96,10 +96,6 @@ dotnet test
 
 Se cubren los escenarios principales: DPI duplicado, montos inválidos, cliente inexistente, reglas de aprobación/rechazo (`<= 1000` vs `> 1000`), idempotencia en lotes y filtros de consulta.
 
-## Decisiones técnicas y trade-offs
+## Documentación técnica
 
-- **SQLite con EF Core:** Elegí SQLite para que cualquiera pueda clonar y correr la solución sin tener que instalar SQL Server o levantar Docker, manteniendo integridad referencial e índices únicos reales. Para pasar a SQL Server o PostgreSQL en producción solo habría que cambiar el proveedor en `Program.cs`.
-- **Idempotencia por estado:** Todo cobro en estado `PROCESADO` o `FALLIDO` se toma como cerrado. En el procesamiento por lotes primero se filtran IDs repetidos del request (`.Distinct()`) y luego se ignoran los que ya no estén en `PENDIENTE`, reportándolos en `omitidosPorIdempotencia`.
-- **Manejo global de errores:** Centralicé las excepciones de negocio en un middleware (`GlobalExceptionMiddleware`) que devuelve códigos HTTP claros (`400`, `404`, `409`, `500`) bajo el estándar `ProblemDetails` en lugar de llenar los controladores de bloques `try/catch`.
-- **Token estático por configuración:** Para no complicar la prueba con un servidor OAuth/JWT externo, implementé un middleware sencillo que valida el token desde `appsettings.json`. En un entorno real esto se cambiaría por JWT con expiración o OAuth2.
-- **Filtro de fecha `hasta`:** Si se pasa solo la fecha sin hora (`YYYY-MM-DD`), el servicio la ajusta automáticamente al final del día (`23:59:59`) para no dejar fuera cobros registrados ese mismo día.
+El detalle de la arquitectura, manejo de idempotencia, persistencia y trade-offs está documentado en **[DECISIONES_TECNICAS.md](./DECISIONES_TECNICAS.md)**.
